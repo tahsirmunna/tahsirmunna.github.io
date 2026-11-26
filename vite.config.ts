@@ -11,6 +11,9 @@ export default defineConfig(() => {
         '@': path.resolve(__dirname, '.'),
       },
     },
+    optimizeDeps: {
+      entries: ['index.html', 'my-phd-project.html'],
+    },
     build: {
       rollupOptions: {
         input: {

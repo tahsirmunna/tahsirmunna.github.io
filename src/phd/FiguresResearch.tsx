@@ -1,18 +1,5 @@
-import React from 'react';
-import {
-  ResponsiveContainer,
-  BarChart,
-  Bar,
-  XAxis,
-  YAxis,
-  CartesianGrid,
-  Tooltip,
-  ReferenceLine,
-  Cell,
-  LabelList,
-} from 'recharts';
-import { BookOpen, Eye, Layers, Sparkles } from 'lucide-react';
-import { PROGRESS_CHART_DATA, ChartMilestone } from './data';
+import React, { useState } from 'react';
+import { PROGRESS_CHART_DATA } from './data';
 import { StylisedChestXRay } from './StylisedChestXRay';
 import { TermTooltip } from './TermTooltip';
 
@@ -29,7 +16,10 @@ export const Figure5Journey: React.FC = () => {
             aria-hidden="true"
             className="absolute -left-[25px] sm:-left-[33px] top-6 flex h-7 w-7 items-center justify-center rounded-full border-2 border-[#0E9F9A] bg-white text-[#0A7A76]"
           >
-            <BookOpen className="w-3.5 h-3.5" />
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="w-3.5 h-3.5">
+              <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z" />
+              <path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z" />
+            </svg>
           </span>
           <div className="flex flex-wrap items-baseline justify-between gap-2 mb-2">
             <div className="text-xs font-mono text-[#465E73]">Starting point · Baseline reproduction</div>
@@ -56,7 +46,11 @@ export const Figure5Journey: React.FC = () => {
             aria-hidden="true"
             className="absolute -left-[25px] sm:-left-[33px] top-6 flex h-7 w-7 items-center justify-center rounded-full border-2 border-[#0E9F9A] bg-white text-[#0A7A76]"
           >
-            <Layers className="w-3.5 h-3.5" />
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="w-3.5 h-3.5">
+              <polygon points="12 2 2 7 12 12 22 7 12 2" />
+              <polyline points="2 17 12 22 22 17" />
+              <polyline points="2 12 12 17 22 12" />
+            </svg>
           </span>
           <div className="flex flex-wrap items-baseline justify-between gap-2 mb-2">
             <div className="text-xs font-mono text-[#0A7A76]">
@@ -92,7 +86,10 @@ export const Figure5Journey: React.FC = () => {
             aria-hidden="true"
             className="absolute -left-[25px] sm:-left-[33px] top-6 flex h-7 w-7 items-center justify-center rounded-full border-2 border-[#0E9F9A] bg-white text-[#0A7A76]"
           >
-            <Eye className="w-3.5 h-3.5" />
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="w-3.5 h-3.5">
+              <path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z" />
+              <circle cx="12" cy="12" r="3" />
+            </svg>
           </span>
           <div className="flex flex-wrap items-baseline justify-between gap-2 mb-2">
             <div className="text-xs font-mono text-[#0A7A76]">
@@ -183,7 +180,9 @@ export const Figure5Journey: React.FC = () => {
             aria-hidden="true"
             className="absolute -left-[25px] sm:-left-[33px] top-6 flex h-7 w-7 items-center justify-center rounded-full bg-[#0A7A76] text-white"
           >
-            <Sparkles className="w-3.5 h-3.5" />
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="w-3.5 h-3.5">
+              <path d="M12 3v18M3 12h18M5.6 5.6l12.8 12.8M18.4 5.6 5.6 18.4" />
+            </svg>
           </span>
           <div className="flex flex-wrap items-baseline justify-between gap-2 mb-2">
             <div className="text-xs font-mono text-[#0A7A76]">
@@ -219,47 +218,38 @@ export const Figure5Journey: React.FC = () => {
 };
 
 /* ============================================================================
- * FIGURE 6: Recharts Bar Chart of mIoU Progress (0.30 to 0.43)
+ * FIGURE 6: Lightweight, Interactive Inline SVG Bar Chart (0.30 to 0.43 mIoU)
+ * Zero external charting library overhead -> instantaneous page load
  * ==========================================================================*/
-interface CustomBarShapeProps {
-  x?: number;
-  y?: number;
-  width?: number;
-  height?: number;
-  payload?: ChartMilestone;
-}
+const Y_MIN = 0.3;
+const Y_MAX = 0.43;
+const Y_TICKS = [0.3, 0.32, 0.34, 0.36, 0.38, 0.4, 0.42];
+const CHART_LEFT = 62;
+const CHART_RIGHT = 740;
+const CHART_TOP = 38;
+const CHART_BOTTOM = 258;
+const PLOT_W = CHART_RIGHT - CHART_LEFT;
+const PLOT_H = CHART_BOTTOM - CHART_TOP;
 
-const ProgressBarShape: React.FC<CustomBarShapeProps> = ({
-  x = 0,
-  y = 0,
-  width = 0,
-  height = 0,
-  payload,
-}) => {
-  if (height <= 0 || width <= 0) return null;
-  const isTarget = payload?.isTarget;
-  const isBest = payload?.isBest;
-  const fill = isTarget ? '#FFFFFF' : isBest ? '#0A7A76' : '#0E9F9A';
-  const stroke = isTarget ? '#0A7A76' : isBest ? '#0F2A44' : '#0A7A76';
+const yForVal = (v: number) => CHART_BOTTOM - ((v - Y_MIN) / (Y_MAX - Y_MIN)) * PLOT_H;
 
-  return (
-    <rect
-      x={x}
-      y={y}
-      width={width}
-      height={height}
-      rx={4}
-      ry={4}
-      fill={fill}
-      fillOpacity={isTarget ? 0.5 : isBest ? 1 : 0.78}
-      stroke={stroke}
-      strokeWidth={isTarget ? 2 : 1}
-      strokeDasharray={isTarget ? '5 4' : undefined}
-    />
-  );
-};
+const X_LABELS_TWO_LINE: [string, string][] = [
+  ['AFLoc', 'baseline'],
+  ['Step 1:', 'Text knowledge'],
+  ['Step 2:', 'KAF-Ground'],
+  ['Step 2 +', 'Refinements'],
+  ['Step 3:', 'UMLS ontology'],
+  ['PhD', 'target'],
+];
 
 export const Figure6ResultsChart: React.FC = () => {
+  const [activeIdx, setActiveIdx] = useState<number>(4); // Default highlight on current best (0.387)
+  const activeItem = PROGRESS_CHART_DATA[activeIdx] ?? PROGRESS_CHART_DATA[4];
+
+  const colWidth = PLOT_W / PROGRESS_CHART_DATA.length;
+  const barWidth = 56;
+  const goalY = yForVal(0.42);
+
   return (
     <figure className="mt-10">
       <div className="rounded-xl border border-slate-200 bg-white p-4 sm:p-6">
@@ -287,130 +277,207 @@ export const Figure6ResultsChart: React.FC = () => {
           </div>
         </div>
 
-        <div
-          className="w-full h-[330px] sm:h-[360px]"
-          role="img"
-          aria-label="Bar chart showing mIoU progress on MS-CXR: AFLoc baseline 0.324, Step 1 clinical knowledge 0.330 (+0.006), Step 2 KAF-Ground 0.338 (+0.014), Step 2 with test-time refinements 0.367 (+0.043), Step 3 UMLS ontology 0.387 (+0.063), and outlined PhD target at 0.420 with a dashed horizontal line labelled PhD goal 0.420+."
-        >
-          <ResponsiveContainer width="100%" height="100%">
-            <BarChart
-              data={PROGRESS_CHART_DATA}
-              margin={{ top: 32, right: 16, left: 0, bottom: 32 }}
+        <div className="overflow-x-auto">
+          <svg
+            viewBox="0 0 760 315"
+            role="img"
+            aria-label="Bar chart showing mIoU progress on MS-CXR: AFLoc baseline 0.324, Step 1 clinical knowledge 0.330 (+0.006), Step 2 KAF-Ground 0.338 (+0.014), Step 2 with test-time refinements 0.367 (+0.043), Step 3 UMLS ontology 0.387 (+0.063), and outlined PhD target at 0.420 with a dashed horizontal line labelled PhD goal 0.420+."
+            className="w-full min-w-[560px] h-auto"
+          >
+            {/* Horizontal gridlines & Y-axis ticks */}
+            {Y_TICKS.map((tick) => {
+              const y = yForVal(tick);
+              return (
+                <g key={tick}>
+                  <line
+                    x1={CHART_LEFT}
+                    y1={y}
+                    x2={CHART_RIGHT}
+                    y2={y}
+                    stroke="#E2E8F0"
+                    strokeWidth="1"
+                    strokeDasharray={tick === Y_MIN ? undefined : '3 3'}
+                  />
+                  <text
+                    x={CHART_LEFT - 10}
+                    y={y + 4}
+                    textAnchor="end"
+                    fill="#465E73"
+                    fontSize="11"
+                    fontFamily="IBM Plex Mono, monospace"
+                  >
+                    {tick.toFixed(2)}
+                  </text>
+                </g>
+              );
+            })}
+
+            {/* Y-axis label */}
+            <text
+              x="16"
+              y={(CHART_TOP + CHART_BOTTOM) / 2}
+              textAnchor="middle"
+              fill="#465E73"
+              fontSize="11"
+              fontWeight="600"
+              fontFamily="IBM Plex Mono, monospace"
+              transform={`rotate(-90 16 ${(CHART_TOP + CHART_BOTTOM) / 2})`}
             >
-              <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#E2E8F0" />
-              <XAxis
-                dataKey="shortLabel"
-                tick={{ fill: '#0F2A44', fontSize: 11, fontFamily: 'Plus Jakarta Sans, sans-serif' }}
-                axisLine={{ stroke: '#CBD5E1' }}
-                tickLine={false}
-                interval={0}
-                angle={-14}
-                textAnchor="end"
-                height={52}
-              />
-              <YAxis
-                domain={[0.3, 0.43]}
-                ticks={[0.3, 0.32, 0.34, 0.36, 0.38, 0.4, 0.42]}
-                tickFormatter={(v: number) => v.toFixed(2)}
-                tick={{ fill: '#465E73', fontSize: 11, fontFamily: 'IBM Plex Mono, monospace' }}
-                axisLine={false}
-                tickLine={false}
-                width={46}
-              />
-              <Tooltip
-                cursor={{ fill: '#F1F5F9' }}
-                content={({ active, payload }) => {
-                  if (!active || !payload || !payload.length) return null;
-                  const item = payload[0].payload as ChartMilestone;
-                  return (
-                    <div className="rounded-lg border border-slate-200 bg-white p-3 shadow-md max-w-[260px]">
-                      <div className="text-xs font-semibold text-[#0F2A44]">{item.label}</div>
-                      <div className="mt-1 font-mono text-sm font-semibold tabular-nums text-[#0A7A76]">
-                        {item.miou.toFixed(3)} mIoU{' '}
-                        <span className="text-xs text-[#465E73]">({item.delta})</span>
-                      </div>
-                      <p className="mt-1 text-xs text-[#465E73] leading-snug">{item.detail}</p>
-                    </div>
-                  );
-                }}
-              />
-              <ReferenceLine
-                y={0.42}
-                stroke="#0F2A44"
-                strokeDasharray="6 4"
-                strokeWidth={1.5}
-                label={{
-                  value: 'PhD goal: 0.420+',
-                  position: 'insideTopLeft',
-                  fill: '#0F2A44',
-                  fontSize: 11,
-                  fontWeight: 600,
-                  fontFamily: 'IBM Plex Mono, monospace',
-                }}
-              />
-              <Bar dataKey="miou" maxBarSize={52} shape={<ProgressBarShape />}>
-                {PROGRESS_CHART_DATA.map((entry) => (
-                  <Cell key={entry.label} />
-                ))}
-                <LabelList
-                  dataKey="miou"
-                  position="top"
-                  content={(props: {
-                    x?: string | number;
-                    y?: string | number;
-                    width?: string | number;
-                    index?: number;
-                  }) => {
-                    const idx = props.index ?? 0;
-                    const item = PROGRESS_CHART_DATA[idx];
-                    if (!item) return null;
-                    const cx = Number(props.x ?? 0) + Number(props.width ?? 0) / 2;
-                    const cy = Number(props.y ?? 0);
-                    return (
-                      <g>
-                        <text
-                          x={cx}
-                          y={cy - 18}
-                          textAnchor="middle"
-                          fill={item.isTarget ? '#465E73' : '#0A7A76'}
-                          fontSize="10"
-                          fontWeight="600"
-                          fontFamily="IBM Plex Mono, monospace"
-                        >
-                          {item.delta === 'Baseline' || item.isTarget ? '' : item.delta}
-                        </text>
-                        <text
-                          x={cx}
-                          y={cy - 5}
-                          textAnchor="middle"
-                          fill="#0F2A44"
-                          fontSize="11.5"
-                          fontWeight="700"
-                          fontFamily="IBM Plex Mono, monospace"
-                        >
-                          {item.miou.toFixed(3)}
-                        </text>
-                      </g>
-                    );
+              mIoU
+            </text>
+
+            {/* Baseline X-axis line */}
+            <line
+              x1={CHART_LEFT}
+              y1={CHART_BOTTOM}
+              x2={CHART_RIGHT}
+              y2={CHART_BOTTOM}
+              stroke="#CBD5E1"
+              strokeWidth="1.5"
+            />
+
+            {/* Dashed Horizontal Reference Line: PhD goal: 0.420+ */}
+            <line
+              x1={CHART_LEFT}
+              y1={goalY}
+              x2={CHART_RIGHT}
+              y2={goalY}
+              stroke="#0F2A44"
+              strokeWidth="1.5"
+              strokeDasharray="6 4"
+            />
+            <rect x={CHART_LEFT + 8} y={goalY - 21} width="126" height="17" rx="3" fill="#FFFFFF" />
+            <text
+              x={CHART_LEFT + 12}
+              y={goalY - 8}
+              fill="#0F2A44"
+              fontSize="11"
+              fontWeight="600"
+              fontFamily="IBM Plex Mono, monospace"
+            >
+              PhD goal: 0.420+
+            </text>
+
+            {/* Bars */}
+            {PROGRESS_CHART_DATA.map((item, idx) => {
+              const cx = CHART_LEFT + colWidth * idx + colWidth / 2;
+              const bx = cx - barWidth / 2;
+              const by = yForVal(item.miou);
+              const bh = CHART_BOTTOM - by;
+              const isSelected = idx === activeIdx;
+              const isTarget = item.isTarget;
+              const isBest = item.isBest;
+              const [line1, line2] = X_LABELS_TWO_LINE[idx] ?? [item.shortLabel, ''];
+
+              return (
+                <g
+                  key={item.label}
+                  className="cursor-pointer"
+                  onMouseEnter={() => setActiveIdx(idx)}
+                  onClick={() => setActiveIdx(idx)}
+                  role="button"
+                  tabIndex={0}
+                  aria-label={`${item.label}: ${item.miou.toFixed(3)} mIoU (${item.delta})`}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault();
+                      setActiveIdx(idx);
+                    }
                   }}
-                />
-              </Bar>
-            </BarChart>
-          </ResponsiveContainer>
+                >
+                  {/* Subtle hover column highlight */}
+                  {isSelected && (
+                    <rect
+                      x={cx - colWidth * 0.44}
+                      y={CHART_TOP}
+                      width={colWidth * 0.88}
+                      height={PLOT_H}
+                      rx="6"
+                      fill="#F1F5F9"
+                      opacity="0.7"
+                    />
+                  )}
+
+                  {/* Bar rectangle */}
+                  <rect
+                    x={bx}
+                    y={by}
+                    width={barWidth}
+                    height={bh}
+                    rx="4"
+                    fill={isTarget ? '#FFFFFF' : isBest ? '#0A7A76' : '#0E9F9A'}
+                    fillOpacity={isTarget ? 0.85 : isBest ? 1 : isSelected ? 0.95 : 0.78}
+                    stroke={isTarget ? '#0A7A76' : isSelected ? '#0F2A44' : '#0A7A76'}
+                    strokeWidth={isTarget ? 2 : isSelected ? 1.8 : 1}
+                    strokeDasharray={isTarget ? '5 4' : undefined}
+                  />
+
+                  {/* Improvement delta above bar */}
+                  {item.delta !== 'Baseline' && !item.isTarget && (
+                    <text
+                      x={cx}
+                      y={by - 20}
+                      textAnchor="middle"
+                      fill="#0A7A76"
+                      fontSize="10.5"
+                      fontWeight="600"
+                      fontFamily="IBM Plex Mono, monospace"
+                    >
+                      {item.delta}
+                    </text>
+                  )}
+
+                  {/* Exact score label */}
+                  <text
+                    x={cx}
+                    y={by - 6}
+                    textAnchor="middle"
+                    fill="#0F2A44"
+                    fontSize="12"
+                    fontWeight="700"
+                    fontFamily="IBM Plex Mono, monospace"
+                  >
+                    {item.miou.toFixed(3)}
+                  </text>
+
+                  {/* Two-line X-axis milestone label */}
+                  <text
+                    x={cx}
+                    y={CHART_BOTTOM + 18}
+                    textAnchor="middle"
+                    fill={isSelected ? '#0F2A44' : '#465E73'}
+                    fontSize="11"
+                    fontWeight={isSelected ? '700' : '500'}
+                    fontFamily="Plus Jakarta Sans, sans-serif"
+                  >
+                    {line1}
+                  </text>
+                  <text
+                    x={cx}
+                    y={CHART_BOTTOM + 33}
+                    textAnchor="middle"
+                    fill={isSelected ? '#0F2A44' : '#465E73'}
+                    fontSize="11"
+                    fontWeight={isSelected ? '700' : '500'}
+                    fontFamily="Plus Jakarta Sans, sans-serif"
+                  >
+                    {line2}
+                  </text>
+                </g>
+              );
+            })}
+          </svg>
         </div>
 
-        {/* Accessible tabular fallback summary for screen readers & quick scanning */}
-        <div className="mt-4 pt-3 border-t border-slate-100 grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2 text-xs">
-          {PROGRESS_CHART_DATA.map((item) => (
-            <div key={item.label} className="text-[#465E73]">
-              <div className="font-medium text-[#0F2A44] truncate" title={item.label}>
-                {item.shortLabel}
-              </div>
-              <div className="font-mono tabular-nums text-[#0A7A76]">
-                {item.miou.toFixed(3)} · {item.delta}
-              </div>
-            </div>
-          ))}
+        {/* Interactive detail strip synced with hovered/selected bar */}
+        <div className="mt-3 pt-3 border-t border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs sm:text-sm">
+          <div>
+            <span className="font-semibold text-[#0F2A44]">{activeItem.label}:</span>{' '}
+            <span className="text-[#465E73]">{activeItem.detail}</span>
+          </div>
+          <div className="font-mono font-semibold tabular-nums text-[#0A7A76] whitespace-nowrap shrink-0">
+            {activeItem.miou.toFixed(3)} mIoU · {activeItem.delta}
+          </div>
         </div>
       </div>
       <figcaption className="mt-3 text-sm text-[#465E73] leading-relaxed">

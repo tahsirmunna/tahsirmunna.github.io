@@ -1,5 +1,4 @@
 import React, { useState, useEffect } from 'react';
-import { ArrowLeft, ChevronDown, Menu, X } from 'lucide-react';
 import {
   FAQ_ITEMS,
   GLOSSARY_LIST,
@@ -121,7 +120,10 @@ export const PhdProjectApp: React.FC = () => {
               href="index.html"
               className="inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-medium text-[#0F2A44] border border-slate-300 rounded-md hover:border-[#0E9F9A] hover:text-[#0A7A76] transition-colors whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0E9F9A]"
             >
-              <ArrowLeft className="w-3.5 h-3.5" aria-hidden="true" />
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="w-3.5 h-3.5" aria-hidden="true">
+                <path d="m12 19-7-7 7-7" />
+                <path d="M19 12H5" />
+              </svg>
               <span>Portfolio</span>
             </a>
 
@@ -132,7 +134,18 @@ export const PhdProjectApp: React.FC = () => {
               aria-label="Toggle section menu"
               className="md:hidden inline-flex items-center justify-center w-10 h-10 rounded-md text-[#0F2A44] hover:bg-slate-100 focus-visible:outline-2 focus-visible:outline-[#0E9F9A] cursor-pointer"
             >
-              {mobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
+              {mobileMenuOpen ? (
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="w-5 h-5" aria-hidden="true">
+                  <path d="M18 6 6 18" />
+                  <path d="m6 6 12 12" />
+                </svg>
+              ) : (
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="w-5 h-5" aria-hidden="true">
+                  <line x1="4" x2="20" y1="6" y2="6" />
+                  <line x1="4" x2="20" y1="12" y2="12" />
+                  <line x1="4" x2="20" y1="18" y2="18" />
+                </svg>
+              )}
             </button>
           </div>
         </div>
@@ -464,12 +477,20 @@ export const PhdProjectApp: React.FC = () => {
               </div>
               <span className="inline-flex items-center gap-1.5 text-xs font-mono font-semibold text-[#0A7A76] whitespace-nowrap shrink-0">
                 <span>{techOpen ? 'Hide' : 'Expand'}</span>
-                <ChevronDown
+                <svg
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
                   className={`w-5 h-5 transition-transform duration-200 ${
                     techOpen ? 'rotate-180' : ''
                   }`}
                   aria-hidden="true"
-                />
+                >
+                  <path d="m6 9 6 6 6-6" />
+                </svg>
               </span>
             </button>
 
@@ -606,12 +627,20 @@ export const PhdProjectApp: React.FC = () => {
                     <span className="font-editorial text-base sm:text-lg font-semibold text-[#0F2A44]">
                       {item.question}
                     </span>
-                    <ChevronDown
+                    <svg
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="2"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
                       className={`w-5 h-5 text-[#0A7A76] shrink-0 transition-transform duration-200 ${
                         isOpen ? 'rotate-180' : ''
                       }`}
                       aria-hidden="true"
-                    />
+                    >
+                      <path d="m6 9 6 6 6-6" />
+                    </svg>
                   </button>
                   {isOpen && (
                     <div
