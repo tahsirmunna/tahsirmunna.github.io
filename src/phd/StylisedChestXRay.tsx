@@ -17,6 +17,9 @@ interface StylisedChestXRayProps {
   ariaLabel: string;
   className?: string;
   idSuffix: string;
+  svgId?: string;
+  heatmapGroupId?: string;
+  interactiveDemo?: boolean;
 }
 
 export const StylisedChestXRay: React.FC<StylisedChestXRayProps> = ({
@@ -28,20 +31,23 @@ export const StylisedChestXRay: React.FC<StylisedChestXRayProps> = ({
   ariaLabel,
   className = 'w-full h-auto',
   idSuffix,
+  svgId,
+  heatmapGroupId,
+  interactiveDemo = false,
 }) => {
   const gradMain = `heat-main-${idSuffix}`;
   const gradSoft = `heat-soft-${idSuffix}`;
   const clipLungs = `clip-thorax-${idSuffix}`;
 
-  const renderHeatmap = () => {
-    if (heatmap === 'none') return null;
+  const renderSingleHeatmap = (mode: HeatmapMode, overrideLabel?: string, extraClass?: string, dataKey?: string) => {
+    if (mode === 'none') return null;
 
-    const animClass = animateHeatmap ? 'heatmap-fade' : '';
+    const animClass = `${animateHeatmap ? 'heatmap-fade' : ''}${extraClass ? ` ${extraClass}` : ''}`.trim();
 
-    if (heatmap === 'left-effusion' || heatmap === 'focused-correct') {
+    if (mode === 'left-effusion' || mode === 'focused-correct') {
       // Patient's LEFT lung = RIGHT side of the frontal X-ray image (x ~ 215-256, y ~ 238-270)
       return (
-        <g className={animClass}>
+        <g id={!dataKey ? heatmapGroupId : undefined} data-demo-heatmap={dataKey} className={animClass || undefined}>
           <ellipse cx="234" cy="252" rx="34" ry="26" fill={`url(#${gradMain})`} />
           <ellipse
             cx="234"
@@ -93,7 +99,7 @@ export const StylisedChestXRay: React.FC<StylisedChestXRayProps> = ({
                 fontWeight="600"
                 fontFamily="Plus Jakarta Sans, sans-serif"
               >
-                {labelText || 'Left pleural effusion'}
+                {overrideLabel || labelText || 'Left pleural effusion'}
               </text>
             </g>
           )}
@@ -101,10 +107,10 @@ export const StylisedChestXRay: React.FC<StylisedChestXRayProps> = ({
       );
     }
 
-    if (heatmap === 'right-upper-opacity') {
+    if (mode === 'right-upper-opacity') {
       // Patient's RIGHT upper lobe = LEFT upper side of the frontal X-ray image (x ~ 76-138, y ~ 88-138)
       return (
-        <g className={animClass}>
+        <g id={!dataKey ? heatmapGroupId : undefined} data-demo-heatmap={dataKey} className={animClass || undefined}>
           <ellipse cx="106" cy="114" rx="36" ry="28" fill={`url(#${gradMain})`} />
           <ellipse
             cx="106"
@@ -156,7 +162,7 @@ export const StylisedChestXRay: React.FC<StylisedChestXRayProps> = ({
                 fontWeight="600"
                 fontFamily="Plus Jakarta Sans, sans-serif"
               >
-                {labelText || 'Right upper lobe'}
+                {overrideLabel || labelText || 'Right upper lobe'}
               </text>
             </g>
           )}
@@ -164,10 +170,10 @@ export const StylisedChestXRay: React.FC<StylisedChestXRayProps> = ({
       );
     }
 
-    if (heatmap === 'cardiomegaly') {
+    if (mode === 'cardiomegaly') {
       // Enlarged heart shadow = central, extending slightly toward viewer's right (patient's left)
       return (
-        <g className={animClass}>
+        <g id={!dataKey ? heatmapGroupId : undefined} data-demo-heatmap={dataKey} className={animClass || undefined}>
           <ellipse cx="170" cy="212" rx="56" ry="44" fill={`url(#${gradMain})`} />
           <ellipse
             cx="170"
@@ -210,7 +216,7 @@ export const StylisedChestXRay: React.FC<StylisedChestXRayProps> = ({
                 fontWeight="600"
                 fontFamily="Plus Jakarta Sans, sans-serif"
               >
-                {labelText || 'Enlarged heart shadow'}
+                {overrideLabel || labelText || 'Enlarged heart shadow'}
               </text>
             </g>
           )}
@@ -218,10 +224,10 @@ export const StylisedChestXRay: React.FC<StylisedChestXRayProps> = ({
       );
     }
 
-    if (heatmap === 'diffuse-wrong') {
+    if (mode === 'diffuse-wrong') {
       // Spread-out heatmap spilling onto the wrong side (viewer's left = patient's right)
       return (
-        <g className={animClass}>
+        <g id={!dataKey ? heatmapGroupId : undefined} data-demo-heatmap={dataKey} className={animClass || undefined}>
           <ellipse cx="122" cy="222" rx="64" ry="46" fill={`url(#${gradSoft})`} />
           <ellipse cx="204" cy="206" rx="46" ry="38" fill={`url(#${gradSoft})`} />
           <ellipse
@@ -266,7 +272,7 @@ export const StylisedChestXRay: React.FC<StylisedChestXRayProps> = ({
                 fontWeight="600"
                 fontFamily="Plus Jakarta Sans, sans-serif"
               >
-                {labelText || 'Diffuse glow, partly wrong side'}
+                {overrideLabel || labelText || 'Diffuse glow, partly wrong side'}
               </text>
             </g>
           )}
@@ -277,8 +283,22 @@ export const StylisedChestXRay: React.FC<StylisedChestXRayProps> = ({
     return null;
   };
 
+  const renderHeatmap = () => {
+    if (interactiveDemo) {
+      return (
+        <>
+          {renderSingleHeatmap('left-effusion', 'Left pleural effusion', heatmap === 'left-effusion' ? '' : 'phd-hidden', 'left-effusion')}
+          {renderSingleHeatmap('right-upper-opacity', 'Right upper lobe', heatmap === 'right-upper-opacity' ? '' : 'phd-hidden', 'right-upper-opacity')}
+          {renderSingleHeatmap('cardiomegaly', 'Enlarged heart shadow', heatmap === 'cardiomegaly' ? '' : 'phd-hidden', 'cardiomegaly')}
+        </>
+      );
+    }
+    return renderSingleHeatmap(heatmap);
+  };
+
   return (
     <svg
+      id={svgId}
       viewBox="0 0 320 330"
       role="img"
       aria-label={ariaLabel}
@@ -456,8 +476,14 @@ export const StylisedChestXRay: React.FC<StylisedChestXRayProps> = ({
         />
 
         {/* Optional patch grid overlay */}
-        {showGrid && (
-          <g stroke="#38BDF8" strokeWidth="0.45" opacity="0.28">
+        {(showGrid || interactiveDemo) && (
+          <g
+            data-demo-grid={interactiveDemo ? '' : undefined}
+            className={interactiveDemo && !showGrid ? 'phd-hidden' : undefined}
+            stroke="#38BDF8"
+            strokeWidth="0.45"
+            opacity="0.28"
+          >
             {Array.from({ length: 11 }).map((_, idx) => {
               const pos = 56 + idx * 20;
               return (

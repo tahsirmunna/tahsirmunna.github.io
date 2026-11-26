@@ -7,7 +7,7 @@ const HERO_SENTENCE = 'Small left pleural effusion.';
  * FIGURE 1: Hero animated report-to-X-ray grounding visual
  * ==========================================================================*/
 export const Figure1Hero: React.FC = () => {
-  const [charCount, setCharCount] = useState(0);
+  const [charCount, setCharCount] = useState(HERO_SENTENCE.length);
   const [runId, setRunId] = useState(0);
 
   useEffect(() => {
@@ -57,6 +57,7 @@ export const Figure1Hero: React.FC = () => {
               <div className="flex items-center justify-between text-xs text-[#465E73] mb-3">
                 <span className="font-mono font-medium">Radiology report excerpt</span>
                 <button
+                  id="fig1-replay"
                   type="button"
                   onClick={() => setRunId((r) => r + 1)}
                   className="inline-flex items-center gap-1.5 text-xs font-medium text-[#0A7A76] hover:text-[#0F2A44] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0E9F9A] cursor-pointer transition-colors"
@@ -72,33 +73,31 @@ export const Figure1Hero: React.FC = () => {
 
               <div className="min-h-[68px] flex items-center">
                 <p className="font-editorial text-xl sm:text-2xl leading-snug text-[#0F2A44]">
-                  “<span>{beforeHighlight}</span>
-                  {highlightedPart && (
-                    <span
-                      className={
-                        isDone
-                          ? 'rounded px-1 bg-[#F97316]/15 text-[#9A3412] underline decoration-[#F97316] decoration-2 underline-offset-4 transition-colors duration-300'
-                          : ''
-                      }
-                    >
-                      {highlightedPart}
-                    </span>
-                  )}
-                  <span>{afterHighlight}</span>
-                  {!isDone && (
-                    <span
-                      aria-hidden="true"
-                      className="inline-block w-[2px] h-5 bg-[#0E9F9A] ml-0.5 align-middle"
-                    />
-                  )}
+                  “<span id="fig1-before">{beforeHighlight}</span>
+                  <span
+                    id="fig1-highlight"
+                    className={
+                      isDone
+                        ? 'rounded px-1 bg-[#F97316]/15 text-[#9A3412] underline decoration-[#F97316] decoration-2 underline-offset-4 transition-colors duration-300'
+                        : ''
+                    }
+                  >
+                    {highlightedPart}
+                  </span>
+                  <span id="fig1-after">{afterHighlight}</span>
+                  <span
+                    id="fig1-cursor"
+                    aria-hidden="true"
+                    className={`${isDone ? 'phd-hidden ' : ''}inline-block w-[2px] h-5 bg-[#0E9F9A] ml-0.5 align-middle`}
+                  />
                   ”
                 </p>
               </div>
             </div>
 
             <div className="mt-4 pt-3 border-t border-slate-100 text-xs text-[#465E73] flex items-center justify-between gap-2">
-              <span>{isDone ? 'Grounded on the lower left lung' : 'Reading sentence...'}</span>
-              <span className="font-mono text-[#0A7A76]">
+              <span id="fig1-status-left">{isDone ? 'Grounded on the lower left lung' : 'Reading sentence...'}</span>
+              <span id="fig1-status-right" className="font-mono text-[#0A7A76]">
                 {isDone ? 'Heatmap active' : 'Processing'}
               </span>
             </div>
@@ -120,29 +119,27 @@ export const Figure1Hero: React.FC = () => {
                   <path d="M 0 1 L 10 5 L 0 9 z" fill="#EA580C" />
                 </marker>
               </defs>
-              {isDone && (
-                <>
-                  <path
-                    d="M -8 45 C 32 45, 76 72, 128 84"
-                    fill="none"
-                    stroke="#EA580C"
-                    strokeWidth="2.2"
-                    className="connector-draw"
-                    markerEnd="url(#hero-arrow)"
-                  />
-                  <text
-                    x="56"
-                    y="38"
-                    textAnchor="middle"
-                    fill="#9A3412"
-                    fontSize="10"
-                    fontWeight="600"
-                    fontFamily="Plus Jakarta Sans, sans-serif"
-                  >
-                    grounds to
-                  </text>
-                </>
-              )}
+              <g id="fig1-connector-desktop" className={isDone ? undefined : 'phd-hidden'}>
+                <path
+                  d="M -8 45 C 32 45, 76 72, 128 84"
+                  fill="none"
+                  stroke="#EA580C"
+                  strokeWidth="2.2"
+                  className="connector-draw"
+                  markerEnd="url(#hero-arrow)"
+                />
+                <text
+                  x="56"
+                  y="38"
+                  textAnchor="middle"
+                  fill="#9A3412"
+                  fontSize="10"
+                  fontWeight="600"
+                  fontFamily="Plus Jakarta Sans, sans-serif"
+                >
+                  grounds to
+                </text>
+              </g>
             </svg>
           </div>
 
@@ -163,6 +160,7 @@ export const Figure1Hero: React.FC = () => {
                 </marker>
               </defs>
               <line
+                id="fig1-connector-mobile-line"
                 x1="40"
                 y1="2"
                 x2="40"
@@ -179,6 +177,7 @@ export const Figure1Hero: React.FC = () => {
           <div className="md:col-span-5 max-w-[300px] mx-auto w-full">
             <StylisedChestXRay
               idSuffix="hero"
+              heatmapGroupId="fig1-xray-heatmap"
               heatmap={isDone ? 'left-effusion' : 'none'}
               labelText="Left pleural effusion"
               ariaLabel="Stylised chest X-ray illustration showing an orange-red heatmap glow at the bottom of the patient's left lung, located on the right side of the image."
@@ -647,6 +646,9 @@ export const Figure4InteractiveDemo: React.FC = () => {
                       type="button"
                       role="radio"
                       aria-checked={isActive}
+                      data-demo-option={option.id}
+                      data-demo-note={option.locationNote}
+                      data-demo-sentence={option.sentence}
                       onClick={() => setSelected(option.id)}
                       className={`w-full text-left px-4 py-3 rounded-lg border text-sm font-medium transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0E9F9A] ${
                         isActive
@@ -663,7 +665,7 @@ export const Figure4InteractiveDemo: React.FC = () => {
 
             <div className="rounded-lg bg-white border border-slate-200 p-4">
               <div className="text-xs font-mono text-[#465E73] mb-1">Where the AI looks</div>
-              <p className="text-sm text-[#0F2A44] leading-relaxed">{active.locationNote}</p>
+              <p id="fig4-location-note" className="text-sm text-[#0F2A44] leading-relaxed">{active.locationNote}</p>
               <p className="mt-2.5 text-xs text-[#0A7A76] font-medium">
                 Remember: the patient’s left is on the right of the image.
               </p>
@@ -671,6 +673,7 @@ export const Figure4InteractiveDemo: React.FC = () => {
 
             <label className="inline-flex items-center gap-2.5 text-xs text-[#465E73] cursor-pointer select-none w-fit">
               <input
+                id="fig4-grid-toggle"
                 type="checkbox"
                 checked={showGrid}
                 onChange={(e) => setShowGrid(e.target.checked)}
@@ -683,8 +686,9 @@ export const Figure4InteractiveDemo: React.FC = () => {
           {/* Interactive X-ray Output */}
           <div className="md:col-span-6 max-w-[320px] mx-auto w-full">
             <StylisedChestXRay
-              key={selected}
-              idSuffix={`demo-${selected}`}
+              svgId="fig4-xray-svg"
+              idSuffix="demo"
+              interactiveDemo={true}
               heatmap={selected}
               showGrid={showGrid}
               labelText={active.labelText}

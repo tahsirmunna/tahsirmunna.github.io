@@ -1,4 +1,4 @@
-@import "tailwindcss";
+@import "tailwindcss" source("./phd");
 
 @theme {
   --font-serif: "Source Serif 4", Georgia, "Times New Roman", serif;
@@ -37,15 +37,19 @@ h1, h2, h3, .font-editorial {
   font-variant-numeric: tabular-nums;
 }
 
-/* Subtle section reveal */
-.phd-reveal {
+.phd-hidden {
+  display: none !important;
+}
+
+/* Subtle section reveal (progressive: visible by default without JS) */
+html.phd-js .phd-reveal {
   opacity: 0;
   transform: translateY(14px);
   transition: opacity 550ms cubic-bezier(0.16, 1, 0.3, 1),
     transform 550ms cubic-bezier(0.16, 1, 0.3, 1);
 }
 
-.phd-reveal.is-visible {
+html.phd-js .phd-reveal.is-visible {
   opacity: 1;
   transform: translateY(0);
 }

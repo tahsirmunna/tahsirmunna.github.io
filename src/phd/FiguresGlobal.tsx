@@ -31,6 +31,7 @@ export const Figure9Datasets: React.FC = () => {
               <button
                 key={r}
                 type="button"
+                data-region-btn={r}
                 onClick={() => setRegionFilter(r)}
                 className={`px-2.5 py-1 text-xs font-medium rounded-md transition-colors whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[#0E9F9A] ${
                   regionFilter === r
@@ -97,6 +98,7 @@ export const Figure9Datasets: React.FC = () => {
             {/* PIN: USA */}
             <g
               transform="translate(176, 112)"
+              data-map-pin="USA"
               onClick={() => toggleRegion('USA')}
               className="cursor-pointer"
               role="button"
@@ -110,6 +112,7 @@ export const Figure9Datasets: React.FC = () => {
               }}
             >
               <circle
+                data-pin-ring=""
                 r={regionFilter === 'USA' ? 14 : 10}
                 fill="#0E9F9A"
                 fillOpacity="0.22"
@@ -132,6 +135,7 @@ export const Figure9Datasets: React.FC = () => {
             {/* PIN: Spain */}
             <g
               transform="translate(378, 106)"
+              data-map-pin="Spain"
               onClick={() => toggleRegion('Spain')}
               className="cursor-pointer"
               role="button"
@@ -145,6 +149,7 @@ export const Figure9Datasets: React.FC = () => {
               }}
             >
               <circle
+                data-pin-ring=""
                 r={regionFilter === 'Spain' ? 14 : 10}
                 fill="#F97316"
                 fillOpacity="0.25"
@@ -167,6 +172,7 @@ export const Figure9Datasets: React.FC = () => {
             {/* PIN: New Zealand */}
             <g
               transform="translate(730, 274)"
+              data-map-pin="New Zealand"
               onClick={() => toggleRegion('New Zealand')}
               className="cursor-pointer"
               role="button"
@@ -180,6 +186,7 @@ export const Figure9Datasets: React.FC = () => {
               }}
             >
               <circle
+                data-pin-ring=""
                 r={regionFilter === 'New Zealand' ? 14 : 10}
                 fill="#0E9F9A"
                 fillOpacity="0.22"
@@ -206,6 +213,7 @@ export const Figure9Datasets: React.FC = () => {
           {filtered.map((ds) => (
             <div
               key={ds.name}
+              data-dataset-region={ds.region}
               className="rounded-lg border border-slate-200 bg-white p-4 flex flex-col justify-between"
             >
               <div>

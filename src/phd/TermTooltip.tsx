@@ -38,6 +38,7 @@ export const TermTooltip: React.FC<TermTooltipProps> = ({ termKey, children }) =
   return (
     <span
       ref={containerRef}
+      data-term-tooltip={String(termKey)}
       className="relative inline-flex items-baseline gap-0.5"
       onMouseEnter={() => setOpen(true)}
       onMouseLeave={() => setOpen(false)}
@@ -47,6 +48,7 @@ export const TermTooltip: React.FC<TermTooltipProps> = ({ termKey, children }) =
       </strong>
       <button
         type="button"
+        data-term-trigger=""
         onClick={() => setOpen((prev) => !prev)}
         onFocus={() => setOpen(true)}
         aria-expanded={open}
@@ -55,20 +57,19 @@ export const TermTooltip: React.FC<TermTooltipProps> = ({ termKey, children }) =
       >
         ⓘ
       </button>
-      {open && (
-        <span
-          role="tooltip"
-          className="absolute bottom-full left-1/2 z-40 mb-2 w-72 max-w-[85vw] -translate-x-1/2 rounded-lg border border-slate-200 bg-white p-3.5 text-left text-xs leading-relaxed text-[#0F2A44] shadow-lg"
-        >
-          <span className="block font-semibold text-[#0A7A76] mb-1">{entry.term}</span>
-          <span className="block text-[#0F2A44]">{entry.definition}</span>
-          {entry.example && (
-            <span className="mt-1.5 block text-[11px] text-[#465E73] italic">
-              Example: {entry.example}
-            </span>
-          )}
-        </span>
-      )}
+      <span
+        role="tooltip"
+        data-term-panel=""
+        className={`${open ? '' : 'phd-hidden '}absolute bottom-full left-1/2 z-40 mb-2 w-72 max-w-[85vw] -translate-x-1/2 rounded-lg border border-slate-200 bg-white p-3.5 text-left text-xs leading-relaxed text-[#0F2A44] shadow-lg`}
+      >
+        <span className="block font-semibold text-[#0A7A76] mb-1">{entry.term}</span>
+        <span className="block text-[#0F2A44]">{entry.definition}</span>
+        {entry.example && (
+          <span className="mt-1.5 block text-[11px] text-[#465E73] italic">
+            Example: {entry.example}
+          </span>
+        )}
+      </span>
     </span>
   );
 };

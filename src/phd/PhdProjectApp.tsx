@@ -128,46 +128,43 @@ export const PhdProjectApp: React.FC = () => {
             </a>
 
             <button
+              id="mobile-menu-btn"
               type="button"
               onClick={() => setMobileMenuOpen((prev) => !prev)}
               aria-expanded={mobileMenuOpen}
               aria-label="Toggle section menu"
               className="md:hidden inline-flex items-center justify-center w-10 h-10 rounded-md text-[#0F2A44] hover:bg-slate-100 focus-visible:outline-2 focus-visible:outline-[#0E9F9A] cursor-pointer"
             >
-              {mobileMenuOpen ? (
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="w-5 h-5" aria-hidden="true">
-                  <path d="M18 6 6 18" />
-                  <path d="m6 6 12 12" />
-                </svg>
-              ) : (
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="w-5 h-5" aria-hidden="true">
-                  <line x1="4" x2="20" y1="6" y2="6" />
-                  <line x1="4" x2="20" y1="12" y2="12" />
-                  <line x1="4" x2="20" y1="18" y2="18" />
-                </svg>
-              )}
+              <svg data-icon-close="" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={`${mobileMenuOpen ? '' : 'phd-hidden '}w-5 h-5`} aria-hidden="true">
+                <path d="M18 6 6 18" />
+                <path d="m6 6 12 12" />
+              </svg>
+              <svg data-icon-open="" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={`${mobileMenuOpen ? 'phd-hidden ' : ''}w-5 h-5`} aria-hidden="true">
+                <line x1="4" x2="20" y1="6" y2="6" />
+                <line x1="4" x2="20" y1="12" y2="12" />
+                <line x1="4" x2="20" y1="18" y2="18" />
+              </svg>
             </button>
           </div>
         </div>
 
         {/* Mobile slide-down section directory */}
-        {mobileMenuOpen && (
-          <nav
-            aria-label="Mobile sections"
-            className="md:hidden border-t border-slate-200 bg-white px-4 py-3 grid grid-cols-2 gap-2 text-sm"
-          >
-            {MOBILE_ALL_LINKS.map((item) => (
-              <a
-                key={item.href}
-                href={item.href}
-                onClick={() => setMobileMenuOpen(false)}
-                className="py-2 px-2.5 rounded-md text-[#0F2A44] hover:bg-[#F7F9FB] hover:text-[#0A7A76]"
-              >
-                {item.label}
-              </a>
-            ))}
-          </nav>
-        )}
+        <nav
+          id="mobile-menu"
+          aria-label="Mobile sections"
+          className={`${mobileMenuOpen ? '' : 'phd-hidden '}md:hidden border-t border-slate-200 bg-white px-4 py-3 grid grid-cols-2 gap-2 text-sm`}
+        >
+          {MOBILE_ALL_LINKS.map((item) => (
+            <a
+              key={item.href}
+              href={item.href}
+              onClick={() => setMobileMenuOpen(false)}
+              className="py-2 px-2.5 rounded-md text-[#0F2A44] hover:bg-[#F7F9FB] hover:text-[#0A7A76]"
+            >
+              {item.label}
+            </a>
+          ))}
+        </nav>
       </header>
 
       <main className="max-w-5xl mx-auto px-4 sm:px-6">
@@ -217,6 +214,7 @@ export const PhdProjectApp: React.FC = () => {
                 Explain it simply
               </a>
               <button
+                id="hero-tech-btn"
                 type="button"
                 onClick={jumpToTechnical}
                 className="inline-flex items-center justify-center px-5 py-2.5 rounded-lg border border-slate-300 bg-white text-[#0F2A44] text-sm font-medium hover:border-[#0E9F9A] hover:text-[#0A7A76] transition-colors whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0E9F9A]"
@@ -458,6 +456,7 @@ export const PhdProjectApp: React.FC = () => {
         <section id="technical-details" className="py-14 sm:py-16 border-b border-slate-200 scroll-mt-16">
           <div className="rounded-xl border border-slate-200 bg-[#F7F9FB] overflow-hidden">
             <button
+              id="tech-toggle-btn"
               type="button"
               onClick={() => setTechOpen((prev) => !prev)}
               aria-expanded={techOpen}
@@ -476,8 +475,9 @@ export const PhdProjectApp: React.FC = () => {
                 </p>
               </div>
               <span className="inline-flex items-center gap-1.5 text-xs font-mono font-semibold text-[#0A7A76] whitespace-nowrap shrink-0">
-                <span>{techOpen ? 'Hide' : 'Expand'}</span>
+                <span id="tech-toggle-label">{techOpen ? 'Hide' : 'Expand'}</span>
                 <svg
+                  id="tech-toggle-chevron"
                   viewBox="0 0 24 24"
                   fill="none"
                   stroke="currentColor"
@@ -494,21 +494,19 @@ export const PhdProjectApp: React.FC = () => {
               </span>
             </button>
 
-            {techOpen && (
-              <div
-                id="technical-details-panel"
-                className="px-5 sm:px-6 pb-6 pt-2 border-t border-slate-200 bg-white"
-              >
-                <ul className="divide-y divide-slate-100">
-                  {TECHNICAL_BULLETS.map((item) => (
-                    <li key={item.label} className="py-3.5 text-sm leading-relaxed text-[#0F2A44]/90">
-                      <strong className="font-semibold text-[#0F2A44]">{item.label}:</strong>{' '}
-                      <span className="tabular-nums">{item.text}</span>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            )}
+            <div
+              id="technical-details-panel"
+              className={`${techOpen ? '' : 'phd-hidden '}px-5 sm:px-6 pb-6 pt-2 border-t border-slate-200 bg-white`}
+            >
+              <ul className="divide-y divide-slate-100">
+                {TECHNICAL_BULLETS.map((item) => (
+                  <li key={item.label} className="py-3.5 text-sm leading-relaxed text-[#0F2A44]/90">
+                    <strong className="font-semibold text-[#0F2A44]">{item.label}:</strong>{' '}
+                    <span className="tabular-nums">{item.text}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
           </div>
         </section>
 
@@ -619,6 +617,7 @@ export const PhdProjectApp: React.FC = () => {
                 <div key={item.question}>
                   <button
                     type="button"
+                    data-faq-btn={idx}
                     onClick={() => setOpenFaq(isOpen ? null : idx)}
                     aria-expanded={isOpen}
                     aria-controls={`faq-panel-${idx}`}
@@ -628,6 +627,7 @@ export const PhdProjectApp: React.FC = () => {
                       {item.question}
                     </span>
                     <svg
+                      data-faq-chevron={idx}
                       viewBox="0 0 24 24"
                       fill="none"
                       stroke="currentColor"
@@ -642,14 +642,13 @@ export const PhdProjectApp: React.FC = () => {
                       <path d="m6 9 6 6 6-6" />
                     </svg>
                   </button>
-                  {isOpen && (
-                    <div
-                      id={`faq-panel-${idx}`}
-                      className="pb-4 pr-8 text-sm sm:text-base text-[#465E73] leading-relaxed"
-                    >
-                      {item.answer}
-                    </div>
-                  )}
+                  <div
+                    id={`faq-panel-${idx}`}
+                    data-faq-panel={idx}
+                    className={`${isOpen ? '' : 'phd-hidden '}pb-4 pr-8 text-sm sm:text-base text-[#465E73] leading-relaxed`}
+                  >
+                    {item.answer}
+                  </div>
                 </div>
               );
             })}

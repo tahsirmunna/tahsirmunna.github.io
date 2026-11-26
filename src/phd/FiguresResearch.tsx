@@ -372,6 +372,13 @@ export const Figure6ResultsChart: React.FC = () => {
               return (
                 <g
                   key={item.label}
+                  data-chart-bar={idx}
+                  data-label={item.label}
+                  data-detail={item.detail}
+                  data-miou={item.miou.toFixed(3)}
+                  data-delta={item.delta}
+                  data-is-target={isTarget ? '1' : '0'}
+                  data-is-best={isBest ? '1' : '0'}
                   className="cursor-pointer"
                   onMouseEnter={() => setActiveIdx(idx)}
                   onClick={() => setActiveIdx(idx)}
@@ -386,20 +393,20 @@ export const Figure6ResultsChart: React.FC = () => {
                   }}
                 >
                   {/* Subtle hover column highlight */}
-                  {isSelected && (
-                    <rect
-                      x={cx - colWidth * 0.44}
-                      y={CHART_TOP}
-                      width={colWidth * 0.88}
-                      height={PLOT_H}
-                      rx="6"
-                      fill="#F1F5F9"
-                      opacity="0.7"
-                    />
-                  )}
+                  <rect
+                    data-chart-bg=""
+                    x={cx - colWidth * 0.44}
+                    y={CHART_TOP}
+                    width={colWidth * 0.88}
+                    height={PLOT_H}
+                    rx="6"
+                    fill="#F1F5F9"
+                    opacity={isSelected ? '0.7' : '0'}
+                  />
 
                   {/* Bar rectangle */}
                   <rect
+                    data-chart-rect=""
                     x={bx}
                     y={by}
                     width={barWidth}
@@ -442,6 +449,7 @@ export const Figure6ResultsChart: React.FC = () => {
 
                   {/* Two-line X-axis milestone label */}
                   <text
+                    data-chart-lbl=""
                     x={cx}
                     y={CHART_BOTTOM + 18}
                     textAnchor="middle"
@@ -453,6 +461,7 @@ export const Figure6ResultsChart: React.FC = () => {
                     {line1}
                   </text>
                   <text
+                    data-chart-lbl=""
                     x={cx}
                     y={CHART_BOTTOM + 33}
                     textAnchor="middle"
@@ -472,10 +481,10 @@ export const Figure6ResultsChart: React.FC = () => {
         {/* Interactive detail strip synced with hovered/selected bar */}
         <div className="mt-3 pt-3 border-t border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs sm:text-sm">
           <div>
-            <span className="font-semibold text-[#0F2A44]">{activeItem.label}:</span>{' '}
-            <span className="text-[#465E73]">{activeItem.detail}</span>
+            <span id="fig6-detail-label" className="font-semibold text-[#0F2A44]">{activeItem.label}:</span>{' '}
+            <span id="fig6-detail-text" className="text-[#465E73]">{activeItem.detail}</span>
           </div>
-          <div className="font-mono font-semibold tabular-nums text-[#0A7A76] whitespace-nowrap shrink-0">
+          <div id="fig6-detail-score" className="font-mono font-semibold tabular-nums text-[#0A7A76] whitespace-nowrap shrink-0">
             {activeItem.miou.toFixed(3)} mIoU · {activeItem.delta}
           </div>
         </div>
